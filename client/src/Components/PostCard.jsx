@@ -1,13 +1,15 @@
 import VoteButtons from './VoteButtons.jsx';
 import EvidenceLink from './EvidenceLink.jsx';
 
-export default function PostCard({ post }) {
+export default function PostCard({ post, onVote }) {
   return (
     <article className="post">
       <VoteButtons
         score={post.score}
         upvotes={post.upvotes}
         downvotes={post.downvotes}
+        myVote={post.my_vote}
+        onVote={(value) => onVote(post.id, value)}
       />
 
       <div className="post-main">

@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
-import { getEvent, getEventPosts } from '../api/api.js';
+import { getEvent, getEventPosts, votePost, setDemoUser } from '../api/api.js';
 import PostCard from '../components/PostCard.jsx';
+
+const DEMO_USERS = [
+  { id: 1, name: 'amina' },
+  { id: 2, name: 'brian' },
+  { id: 3, name: 'chloe' },
+];
 
 export default function EventPage({ eventId }) {
   const [event, setEvent] = useState(null);
   const [posts, setPosts] = useState([]);
   const [sort, setSort] = useState('top');
+  const [userId, setUserId] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [voteError, setVoteError] = useState('');
 
   useEffect(() => {
     let ignore = false;
@@ -27,11 +35,27 @@ export default function EventPage({ eventId }) {
         if (!ignore) setLoading(false);
       });
 
-    // If the page changes before the request finishes, ignore the old result
     return () => {
       ignore = true;
     };
-  }, [eventId, sort]);
+  }, [eventId, sort, userId]);
+
+  function changeUser(e) {
+    const id = Number(e.target.value);
+    setDemoUser(id); // tell the API layer first
+    setUserId(id);   // then reload the page data
+  }
+
+  async function handleVote(postId, value) {
+    try {
+      await votePost(postId, value);
+      setVoteError('');
+      // Reload so the post moves to its new rank
+      setPosts(await getEventPosts(eventId, sort));
+    } catch (err) {
+      setVoteError(err.message);
+    }
+  }
 
   if (loading && !event) return <p className="status">Loading…</p>;
   if (error) return <p className="status error">Could not load the event: {error}</p>;
@@ -44,25 +68,38 @@ export default function EventPage({ eventId }) {
         <p className="meta">Opened by {event.created_by}</p>
       </header>
 
-      <div className="sort-bar">
-        <button
-          type="button"
-          className={sort === 'top' ? 'active' : ''}
-          onClick={() => setSort('top')}
-        >
-          Best supported
-        </button>
-        <button
-          type="button"
-          className={sort === 'new' ? 'active' : ''}
-          onClick={() => setSort('new')}
-        >
-          Newest
-        </button>
+      <div className="toolbar">
+        <div className="sort-bar">
+          <button
+            type="button"
+            className={sort === 'top' ? 'active' : ''}
+            onClick={() => setSort('top')}
+          >
+            Best supported
+          </button>
+          <button
+            type="button"
+            className={sort === 'new' ? 'active' : ''}
+            onClick={() => setSort('new')}
+          >
+            Newest
+          </button>
+        </div>
+
+        <label className="user-switch">
+          Acting as (demo):{' '}
+          <select value={userId} onChange={changeUser}>
+            {DEMO_USERS.map((u) => (
+              <option key={u.id} value={u.id}>{u.name}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
+      {voteError && <p className="status error">{voteError}</p>}
+
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} onVote={handleVote} />
       ))}
     </main>
   );

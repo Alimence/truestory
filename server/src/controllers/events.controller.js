@@ -39,7 +39,7 @@ export function getEventPosts(req, res) {
 
   const orderBy = SORTS[req.query.sort] || SORTS.top;
 
-  // All posts of the event, with score and vote counts calculated from votes
+  // All posts of the event, with score, vote counts and the current user's vote
   const posts = db
     .prepare(
       `SELECT
@@ -47,13 +47,14 @@ export function getEventPosts(req, res) {
          u.username AS author,
          COALESCE((SELECT SUM(value) FROM votes WHERE post_id = p.id), 0) AS score,
          (SELECT COUNT(*) FROM votes WHERE post_id = p.id AND value = 1)  AS upvotes,
-         (SELECT COUNT(*) FROM votes WHERE post_id = p.id AND value = -1) AS downvotes
+         (SELECT COUNT(*) FROM votes WHERE post_id = p.id AND value = -1) AS downvotes,
+         (SELECT value FROM votes WHERE post_id = p.id AND user_id = ?)   AS my_vote
        FROM posts p
        JOIN users u ON u.id = p.user_id
        WHERE p.event_id = ?
        ORDER BY ${orderBy}`
     )
-    .all(id);
+    .all(req.user.id, id);
 
   // All evidence attached to posts of this event
   const evidence = db

@@ -1,7 +1,19 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
-async function request(path) {
-  const res = await fetch(`${API_URL}${path}`);
+// TEMPORARY: which demo user is "logged in"
+let demoUserId = 1;
+export function setDemoUser(id) {
+  demoUserId = id;
+}
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-demo-user': String(demoUserId),
+    },
+  });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Request failed (${res.status})`);
@@ -15,4 +27,11 @@ export function getEvent(eventId) {
 
 export function getEventPosts(eventId, sort = 'top') {
   return request(`/events/${eventId}/posts?sort=${sort}`);
+}
+
+export function votePost(postId, value) {
+  return request(`/posts/${postId}/vote`, {
+    method: 'POST',
+    body: JSON.stringify({ value }),
+  });
 }

@@ -22,3 +22,10 @@ body { font-family: system-ui, sans-serif; background: #f4f5f7; color: #1a1a1a; 
 .evidence-list { margin: 8px 0 0; padding-left: 18px; }
 .no-evidence { color: #b00020; font-size: 0.85rem; margin: 8px 0 0; }
 .answers { margin-top: 12px; padding-left: 12px; border-left: 3px solid #ddd; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.toolbar .sort-bar { margin-bottom: 0; }
+.user-switch { font-size: 0.85rem; color: #666; }
+.votes button { color: #888; }
+.votes button:hover { color: #1a1a1a; }
+.votes button.active-up { color: #2e8b57; }
+.votes button.active-down { color: #b00020; }
