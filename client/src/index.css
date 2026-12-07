@@ -1,0 +1,24 @@
+body { font-family: system-ui, sans-serif; background: #f4f5f7; color: #1a1a1a; margin: 0; }
+.page { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+.status { text-align: center; padding: 40px; }
+.error { color: #b00020; }
+.event-header { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 16px; }
+.event-header h1 { margin: 0 0 8px; font-size: 1.5rem; }
+.meta { color: #666; font-size: 0.85rem; margin: 4px 0; }
+.sort-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+.sort-bar button { padding: 6px 14px; border: 1px solid #ccc; background: #fff; border-radius: 16px; cursor: pointer; }
+.sort-bar button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.post { display: flex; gap: 14px; background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
+.votes { display: flex; flex-direction: column; align-items: center; min-width: 36px; }
+.votes button { border: none; background: none; font-size: 1rem; cursor: pointer; }
+.votes button:disabled { cursor: default; opacity: 0.5; }
+.score { font-weight: 700; }
+.post-main { flex: 1; }
+.post-body { margin: 6px 0; }
+.badge { font-size: 0.7rem; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; color: #fff; }
+.badge-claim { background: #2f6fed; }
+.badge-question { background: #d98200; }
+.badge-answer { background: #2e8b57; }
+.evidence-list { margin: 8px 0 0; padding-left: 18px; }
+.no-evidence { color: #b00020; font-size: 0.85rem; margin: 8px 0 0; }
+.answers { margin-top: 12px; padding-left: 12px; border-left: 3px solid #ddd; }
