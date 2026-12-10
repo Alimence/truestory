@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
-import { getEvent, getEventPosts, votePost, setDemoUser } from '../api/api.js';
+import {
+  getEvent,
+  getEventPosts,
+  votePost,
+  createPost,
+  setDemoUser,
+} from '../api/api.js';
 import PostCard from '../components/PostCard.jsx';
+import PostForm from '../Components/PostForm.jsx';
 
 const DEMO_USERS = [
   { id: 1, name: 'amina' },
@@ -35,6 +42,7 @@ export default function EventPage({ eventId }) {
         if (!ignore) setLoading(false);
       });
 
+    // If the page changes before the request finishes, ignore the old result
     return () => {
       ignore = true;
     };
@@ -55,6 +63,12 @@ export default function EventPage({ eventId }) {
     } catch (err) {
       setVoteError(err.message);
     }
+  }
+
+  async function handleCreate(data) {
+    // Errors are shown by the form itself
+    await createPost(eventId, data);
+    setPosts(await getEventPosts(eventId, sort));
   }
 
   if (loading && !event) return <p className="status">Loading…</p>;
@@ -90,11 +104,15 @@ export default function EventPage({ eventId }) {
           Acting as (demo):{' '}
           <select value={userId} onChange={changeUser}>
             {DEMO_USERS.map((u) => (
-              <option key={u.id} value={u.id}>{u.name}</option>
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
             ))}
           </select>
         </label>
       </div>
+
+      <PostForm onSubmit={handleCreate} />
 
       {voteError && <p className="status error">{voteError}</p>}
 

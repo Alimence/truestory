@@ -35,3 +35,10 @@ export function votePost(postId, value) {
     body: JSON.stringify({ value }),
   });
 }
+
+export function createPost(eventId, data) {
+  return request(`/events/${eventId}/posts`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
