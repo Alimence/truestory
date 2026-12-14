@@ -1,14 +1,30 @@
+import jwt from 'jsonwebtoken';
 import db from '../db/database.js';
 
-// TEMPORARY: picks the "logged in" user from a header.
-// Real login (Step 7) will replace this file but keep the same result:
-// every request gets a req.user with an id and a username.
-export function demoUser(req, res, next) {
-  const id = Number(req.get('x-demo-user')) || 1;
-  const user = db.prepare('SELECT id, username FROM users WHERE id = ?').get(id);
+// Runs on every request. If a valid token is present, sets req.user.
+// Otherwise req.user is null (visitors can still read).
+export function optionalAuth(req, res, next) {
+  req.user = null;
 
-  if (!user) return res.status(401).json({ error: 'Unknown user' });
+  const header = req.get('authorization') || '';
+  const [scheme, token] = header.split(' ');
 
-  req.user = user;
+  if (scheme === 'Bearer' && token) {
+    try {
+      const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+      const user = db
+        .prepare('SELECT id, username, reputation FROM users WHERE id = ?')
+        .get(payload.sub);
+      if (user) req.user = user;
+    } catch {
+      // Invalid or expired token: treat as not logged in
+    }
+  }
+  next();
+}
+
+// Put this in front of routes that need a logged-in user
+export function requireAuth(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: 'Please log in' });
   next();
 }

@@ -1,29 +1,19 @@
 import { useEffect, useState } from 'react';
-import {
-  getEvent,
-  getEventPosts,
-  votePost,
-  createPost,
-  setDemoUser,
-} from '../api/api.js';
+import { getEvent, getEventPosts, votePost, createPost } from '../api/api.js';
 import PostCard from '../components/PostCard.jsx';
-import PostForm from '../Components/PostForm.jsx';
+import PostForm from '../components/PostForm.jsx';
 
-const DEMO_USERS = [
-  { id: 1, name: 'amina' },
-  { id: 2, name: 'brian' },
-  { id: 3, name: 'chloe' },
-];
-
-export default function EventPage({ eventId }) {
+export default function EventPage({ eventId, user, onLoginClick }) {
   const [event, setEvent] = useState(null);
   const [posts, setPosts] = useState([]);
   const [sort, setSort] = useState('top');
-  const [userId, setUserId] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [voteError, setVoteError] = useState('');
 
+  const userId = user?.id ?? null;
+
+  // Reload when the event, the sort mode or the logged-in user changes
   useEffect(() => {
     let ignore = false;
     setLoading(true);
@@ -42,23 +32,19 @@ export default function EventPage({ eventId }) {
         if (!ignore) setLoading(false);
       });
 
-    // If the page changes before the request finishes, ignore the old result
     return () => {
       ignore = true;
     };
   }, [eventId, sort, userId]);
 
-  function changeUser(e) {
-    const id = Number(e.target.value);
-    setDemoUser(id); // tell the API layer first
-    setUserId(id);   // then reload the page data
-  }
-
   async function handleVote(postId, value) {
+    if (!user) {
+      setVoteError('Please log in to vote.');
+      return;
+    }
     try {
       await votePost(postId, value);
       setVoteError('');
-      // Reload so the post moves to its new rank
       setPosts(await getEventPosts(eventId, sort));
     } catch (err) {
       setVoteError(err.message);
@@ -99,20 +85,18 @@ export default function EventPage({ eventId }) {
             Newest
           </button>
         </div>
-
-        <label className="user-switch">
-          Acting as (demo):{' '}
-          <select value={userId} onChange={changeUser}>
-            {DEMO_USERS.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
-      <PostForm onSubmit={handleCreate} />
+      {user ? (
+        <PostForm onSubmit={handleCreate} />
+      ) : (
+        <p className="login-hint">
+          <button type="button" className="link-button" onClick={onLoginClick}>
+            Log in
+          </button>{' '}
+          or register to post and vote.
+        </p>
+      )}
 
       {voteError && <p className="status error">{voteError}</p>}
 

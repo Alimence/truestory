@@ -54,7 +54,7 @@ export function getEventPosts(req, res) {
        WHERE p.event_id = ?
        ORDER BY ${orderBy}`
     )
-    .all(req.user.id, id);
+    .all(req.user?.id ?? null, id);
 
   // All evidence attached to posts of this event
   const evidence = db
