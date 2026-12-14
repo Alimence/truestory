@@ -11,6 +11,12 @@ function isHttpUrl(value) {
   }
 }
 
+// Returns the trimmed text if it is valid, otherwise null
+function cleanText(value) {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length >= 5 && text.length <= 1000 ? text : null;
+}
+
 export function createPost(req, res) {
   const eventId = Number(req.params.id);
   if (!Number.isInteger(eventId) || eventId <= 0) {
@@ -26,8 +32,8 @@ export function createPost(req, res) {
     return res.status(400).json({ error: 'type must be claim or question' });
   }
 
-  const text = typeof body === 'string' ? body.trim() : '';
-  if (text.length < 5 || text.length > 1000) {
+  const text = cleanText(body);
+  if (!text) {
     return res.status(400).json({ error: 'Text must be between 5 and 1000 characters' });
   }
 
@@ -64,4 +70,35 @@ export function createPost(req, res) {
 
   const id = save();
   res.status(201).json({ id });
+}
+
+export function createAnswer(req, res) {
+  const questionId = Number(req.params.id);
+  if (!Number.isInteger(questionId) || questionId <= 0) {
+    return res.status(400).json({ error: 'Invalid post id' });
+  }
+
+  const question = db
+    .prepare('SELECT id, event_id, type FROM posts WHERE id = ?')
+    .get(questionId);
+  if (!question) return res.status(404).json({ error: 'Question not found' });
+
+  if (question.type !== 'question') {
+    return res.status(400).json({ error: 'Answers can only be added to questions' });
+  }
+
+  const text = cleanText(req.body?.body);
+  if (!text) {
+    return res.status(400).json({ error: 'Text must be between 5 and 1000 characters' });
+  }
+
+  // The answer belongs to the same event as the question and points to it
+  const info = db
+    .prepare(
+      `INSERT INTO posts (event_id, user_id, type, parent_id, body)
+       VALUES (?, ?, 'answer', ?, ?)`
+    )
+    .run(question.event_id, req.user.id, question.id, text);
+
+  res.status(201).json({ id: Number(info.lastInsertRowid) });
 }

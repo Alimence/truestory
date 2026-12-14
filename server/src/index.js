@@ -4,7 +4,7 @@ import cors from 'cors';
 import { optionalAuth } from './middleware/auth.middleware.js';
 import authRoutes from './routes/auth.routes.js';
 import eventsRoutes from './routes/events.routes.js';
-import votesRoutes from './routes/votes.routes.js';
+import postsRoutes from './routes/posts.routes.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('Missing JWT_SECRET in server/.env. See .env.example.');
@@ -25,7 +25,7 @@ app.use(optionalAuth);
 
 app.use('/auth', authRoutes);
 app.use('/events', eventsRoutes);
-app.use('/posts', votesRoutes);
+app.use('/posts', postsRoutes);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
