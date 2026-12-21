@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets and local settings (never commit these)
+.env
+.env.local
+
+# Local databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Build output and logs
+dist/
+*.log
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
