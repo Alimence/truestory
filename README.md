@@ -5,6 +5,7 @@ questions, answers and evidence. Voting makes the best-supported facts rise to t
 and claims backed by evidence rank above rumors.
 
 Team: Digital Pioneers
+WORKING FOLDER: final-release
 
 ## What it does
 - **Event pages** with claims, questions, answers and evidence links
