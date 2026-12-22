@@ -1,0 +1,25 @@
+# Render Blueprint: one web service that runs the API and serves the built website.
+# Free plan note: the filesystem is wiped whenever the service restarts or sleeps,
+# so the database starts from the demo data again (see docs/09-deployment.md).
+services:
+  - type: web
+    name: truestory
+    runtime: node
+    plan: free
+    buildCommand: npm run build:host
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      # A moderator account that is re-created on every start. You are asked for these when you create the service.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
