@@ -70,6 +70,8 @@ export default function App() {
       <nav className="topbar" aria-label="Main">
         <a className="brand" href="#/">TrueStory</a>
         <div className="nav-links">
+          <a href="#/">Explore</a>
+          <a href="#/">Communities</a>
           {isModerator && <a href="#/moderation">Moderation</a>}
           {user ? (
             <>
@@ -86,6 +88,9 @@ export default function App() {
           )}
         </div>
       </nav>
+      <div className="holiday-strip" aria-label="Christmas season">
+        <span>✦</span> TrueStory · Christmas Edition 2026 <span>❄</span> Evidence brings us together <span>✦</span>
+      </div>
       <div id="main">{page}</div>
     </>
   );

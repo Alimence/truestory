@@ -9,6 +9,6 @@
     "start": "npm --prefix server start",
     "test": "npm --prefix server test",
     "lint": "npm --prefix client run lint",
-    "build:host": "npm --prefix server install --ignore-scripts && npm --prefix client install && npm --prefix client run build"
+    "build:host": "npm --prefix server install && npm --prefix client install && npm --prefix client run build"
   }
 }

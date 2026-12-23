@@ -63,8 +63,14 @@ export default function EventPage({ eventId, user }) {
       </p>
 
       <header className="panel event-header">
+        <span className="card-kicker">✦ Community fact-check · Christmas Edition</span>
         <h1>{event.title}</h1>
         <p>{event.description}</p>
+        <div className="event-quick-stats" aria-label="Event activity">
+          <span><strong>{posts.length}</strong> {posts.length === 1 ? 'contribution' : 'contributions'}</span>
+          <span><strong>{posts.filter((post) => post.type === 'claim').length}</strong> claims</span>
+          <span><strong>{posts.filter((post) => post.type === 'question').length}</strong> questions</span>
+        </div>
         <p className="meta">
           Opened by <a href={`#/users/${encodeURIComponent(event.created_by)}`}>{event.created_by}</a>
         </p>
